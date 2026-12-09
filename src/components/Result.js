@@ -1,5 +1,5 @@
 
-import { useQuiz } from '../context/QuizContext';
+import React from 'react';
 
 import {
   ScrollView,
@@ -10,6 +10,7 @@ import {
 } from 'react-native';
 
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useQuiz } from '../context/QuizContext';
 
 export default function Result({ onRetry }) {
   const {
@@ -21,19 +22,27 @@ export default function Result({ onRetry }) {
   const questions = [
     {
       id: 'date-year',
-      title: 'Q1. 현재 해당 연도는?',
+      title: 'Q1. 현재 연도는?',
     },
     {
       id: 'date-month',
-      title: 'Q2. 현재 해당 월은?',
+      title: 'Q2. 현재 월은?',
     },
     {
       id: 'date-day',
-      title: 'Q3. 현재 해당 일은?',
+      title: 'Q3. 현재 일은?',
     },
     {
-      id: 'problem2',
-      title: 'Q4. 두 번째 문제',
+      id: 'animal',
+      title: 'Q4. 동물 찾기',
+    },
+    {
+      id: 'shape1',
+      title: 'Q5. 도형 찾기 1',
+    },
+    {
+      id: 'shape2',
+      title: 'Q6. 도형 찾기 2',
     },
   ];
 
@@ -47,6 +56,22 @@ export default function Result({ onRetry }) {
     (correctCount / questions.length) * 100
   );
 
+  const formatAnswer = (id, value) => {
+    if (value === undefined) {
+      return '미응답';
+    }
+
+    if (typeof value === 'boolean') {
+      if (id === 'animal') {
+        return value ? '동물 4개를 정확히 입력함' : '동물 입력이 정답과 다름';
+      }
+
+      return value ? '모든 도형을 정확히 선택함' : '도형 선택이 정답과 다름';
+    }
+
+    return String(value);
+  };
+
   const handleRetry = () => {
     resetAnswers();
     onRetry();
@@ -58,7 +83,7 @@ export default function Result({ onRetry }) {
         <Text style={styles.title}>채점 결과</Text>
 
         <Text style={styles.subtitle}>
-          모든 문제의 결과를 확인해 보세요!
+          모든 문제의 결과를 확인해 보세요.
         </Text>
 
         <View style={styles.scoreCard}>
@@ -72,12 +97,15 @@ export default function Result({ onRetry }) {
         </View>
 
         {questions.map((question) => {
-          const selected = answers[question.id] || '미응답';
-          const correct = correctAnswers[question.id] || '정답 없음';
+          const userAnswer = answers[question.id];
+          const correctAnswer = correctAnswers[question.id];
+
+          const isAnswered =
+            userAnswer !== undefined &&
+            correctAnswer !== undefined;
 
           const isCorrect =
-            answers[question.id] === correctAnswers[question.id] &&
-            correctAnswers[question.id] !== undefined;
+            isAnswered && userAnswer === correctAnswer;
 
           return (
             <View key={question.id} style={styles.resultCard}>
@@ -97,11 +125,11 @@ export default function Result({ onRetry }) {
               </View>
 
               <Text style={styles.answer}>
-                내가 선택한 답: {selected}
+                나의 답: {formatAnswer(question.id, userAnswer)}
               </Text>
 
               <Text style={styles.correctAnswer}>
-                정답: {correct}
+                정답: {formatAnswer(question.id, correctAnswer)}
               </Text>
             </View>
           );
@@ -111,7 +139,7 @@ export default function Result({ onRetry }) {
           style={styles.retryButton}
           onPress={handleRetry}
         >
-          <Text style={styles.retryText}>다시 풀기</Text>
+          <Text style={styles.retryText}>다시 시작하기</Text>
         </Pressable>
       </ScrollView>
     </SafeAreaView>

@@ -1,35 +1,56 @@
 
 import React, { useState } from 'react';
-import { View, StyleSheet } from 'react-native';
+import { View, StyleSheet, StatusBar } from 'react-native';
 
 import { QuizProvider } from './context/QuizContext';
 
+import Login from './components/Login';
 import DateQuiz from './components/DateQuiz';
-import Problem2 from './components/Problem2';
+import AnimalQuiz from './components/AnimalQuiz';
+import ShapeQuiz from './components/ShapeQuiz';
 import Result from './components/Result';
 
 function MainApp() {
-  const [currentScreen, setCurrentScreen] = useState('date');
+  const [currentScreen, setCurrentScreen] = useState('login');
+
+  const startQuiz = () => {
+    setCurrentScreen('date');
+  };
+
+  const retryQuiz = () => {
+    setCurrentScreen('login');
+  };
 
   return (
     <View style={styles.container}>
+      <StatusBar barStyle="dark-content" />
+
+      {currentScreen === 'login' && (
+        <Login onLogin={startQuiz} />
+      )}
+
       {currentScreen === 'date' && (
         <DateQuiz
-          onNext={() => setCurrentScreen('problem2')}
+          onNext={() => setCurrentScreen('animal')}
         />
       )}
 
-      {currentScreen === 'problem2' && (
-        <Problem2
-          onPrevious={() => setCurrentScreen('date')}
-          onNext={() => setCurrentScreen('result')}
+      {currentScreen === 'animal' && (
+        <AnimalQuiz
+          onPrev={() => setCurrentScreen('date')}
+          onNext={() => setCurrentScreen('shape')}
+        />
+      )}
+
+      {currentScreen === 'shape' && (
+        <ShapeQuiz
+          onPrev={() => setCurrentScreen('animal')}
+          onComplete={() => setCurrentScreen('result')}
         />
       )}
 
       {currentScreen === 'result' && (
-        <Result
-          onRetry={() => setCurrentScreen('date')}
-        />
+        <Result onRetry={retryQuiz} />
       )}
     </View>
   );

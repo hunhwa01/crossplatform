@@ -12,15 +12,13 @@ export function QuizProvider({ children }) {
   const [answers, setAnswers] = useState({});
   const [correctAnswers, setCorrectAnswers] = useState({});
 
-  // 사용자가 선택한 답안 저장
-  const setAnswer = (questionId, answer) => {
+  const setAnswer = useCallback((questionId, answer) => {
     setAnswers((prev) => ({
       ...prev,
       [questionId]: answer,
     }));
-  };
+  }, []);
 
-  // 각 문제의 실제 정답 저장
   const setCorrectAnswer = useCallback((questionId, answer) => {
     setCorrectAnswers((prev) => ({
       ...prev,
@@ -28,11 +26,10 @@ export function QuizProvider({ children }) {
     }));
   }, []);
 
-  // 답안과 정답 초기화
-  const resetAnswers = () => {
+  const resetAnswers = useCallback(() => {
     setAnswers({});
     setCorrectAnswers({});
-  };
+  }, []);
 
   return (
     <QuizContext.Provider
