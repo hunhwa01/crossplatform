@@ -1,5 +1,6 @@
 
-import { router } from 'expo-router';
+import { useQuiz } from '../context/QuizContext';
+
 import {
   ScrollView,
   View,
@@ -9,9 +10,8 @@ import {
 } from 'react-native';
 
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useQuiz } from '@/context/QuizContext';
 
-export default function ResultScreen() {
+export default function Result({ onRetry }) {
   const {
     answers,
     correctAnswers,
@@ -40,14 +40,16 @@ export default function ResultScreen() {
   const correctCount = questions.filter(
     (question) =>
       answers[question.id] === correctAnswers[question.id] &&
-      correctAnswers[question.id] !== undefined,
+      correctAnswers[question.id] !== undefined
   ).length;
 
-  const score = Math.round((correctCount / questions.length) * 100);
+  const score = Math.round(
+    (correctCount / questions.length) * 100
+  );
 
   const handleRetry = () => {
     resetAnswers();
-    router.replace('/');
+    onRetry();
   };
 
   return (
@@ -61,15 +63,18 @@ export default function ResultScreen() {
 
         <View style={styles.scoreCard}>
           <Text style={styles.scoreLabel}>나의 점수</Text>
+
           <Text style={styles.score}>{score}점</Text>
+
           <Text style={styles.count}>
             총 {questions.length}문제 중 {correctCount}문제 정답
           </Text>
         </View>
 
         {questions.map((question) => {
-          const selected = answers[question.id] ?? '미응답';
-          const correct = correctAnswers[question.id] ?? '정답 없음';
+          const selected = answers[question.id] || '미응답';
+          const correct = correctAnswers[question.id] || '정답 없음';
+
           const isCorrect =
             answers[question.id] === correctAnswers[question.id] &&
             correctAnswers[question.id] !== undefined;

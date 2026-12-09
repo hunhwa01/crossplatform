@@ -1,6 +1,7 @@
-import { useQuiz } from '@/context/QuizContext';
+
+import { useQuiz } from '../context/QuizContext';
 import { useEffect, useState } from 'react';
-import { router } from 'expo-router';
+
 import {
   ScrollView,
   View,
@@ -11,7 +12,7 @@ import {
 
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-const shuffle = (items: string[]) =>
+const shuffle = (items) =>
   [...items].sort(() => Math.random() - 0.5);
 
 const createQuiz = () => {
@@ -63,30 +64,26 @@ const createQuiz = () => {
   };
 };
 
-export default function HomeScreen() {
+export default function DateQuiz({ onNext }) {
   const [quiz] = useState(createQuiz);
 
-  const { answers, setAnswer, setCorrectAnswer, } = useQuiz();
+  const {
+    answers,
+    setAnswer,
+    setCorrectAnswer,
+  } = useQuiz();
 
   useEffect(() => {
-  setCorrectAnswer('date-year', quiz.answers.year);
-  setCorrectAnswer('date-month', quiz.answers.month);
-  setCorrectAnswer('date-day', quiz.answers.day);
+    setCorrectAnswer('date-year', quiz.answers.year);
+    setCorrectAnswer('date-month', quiz.answers.month);
+    setCorrectAnswer('date-day', quiz.answers.day);
   }, [quiz, setCorrectAnswer]);
 
-  const selectedYear = answers['date-year'] ?? '';
-  const selectedMonth = answers['date-month'] ?? '';
-  const selectedDay = answers['date-day'] ?? '';
+  const selectedYear = answers['date-year'] || '';
+  const selectedMonth = answers['date-month'] || '';
+  const selectedDay = answers['date-day'] || '';
 
-  const goToNextPage = () => {
-    router.push('/problem2');
-  };
-
-  const renderOptions = (
-    options: string[],
-    selected: string,
-    onSelect: (value: string) => void,
-  ) => (
+  const renderOptions = (options, selected, onSelect) => (
     <View style={styles.options}>
       {options.map((option) => (
         <Pressable
@@ -113,13 +110,19 @@ export default function HomeScreen() {
   return (
     <SafeAreaView style={styles.container}>
       <ScrollView contentContainerStyle={styles.content}>
-        <Text style={styles.title}>지남력 훈련(현실감각훈련)</Text>
+        <Text style={styles.title}>
+          지남력 훈련(현실감각훈련)
+        </Text>
+
         <Text style={styles.subtitle}>
           시간과 장소에 관련하여 말씀해 주세요
         </Text>
 
         <View style={styles.card}>
-          <Text style={styles.question}>Q1. 현재 해당 연도를 고르세요.</Text>
+          <Text style={styles.question}>
+            Q1. 현재 해당 연도를 고르세요.
+          </Text>
+
           {renderOptions(
             quiz.yearOptions,
             selectedYear,
@@ -131,6 +134,7 @@ export default function HomeScreen() {
           <Text style={styles.question}>
             Q2. 현재 날짜를 생각하고 해당되는 답을 찾으세요.
           </Text>
+
           {renderOptions(
             quiz.monthOptions,
             selectedMonth,
@@ -142,6 +146,7 @@ export default function HomeScreen() {
           <Text style={styles.question}>
             Q3. 현재 날짜를 생각하고 해당되는 답을 찾으세요.
           </Text>
+
           {renderOptions(
             quiz.dayOptions,
             selectedDay,
@@ -156,7 +161,7 @@ export default function HomeScreen() {
               styles.disabledButton,
           ]}
           disabled={!selectedYear || !selectedMonth || !selectedDay}
-          onPress={goToNextPage}
+          onPress={onNext}
         >
           <Text style={styles.submitText}>다음으로</Text>
         </Pressable>

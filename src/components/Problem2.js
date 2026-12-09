@@ -1,7 +1,7 @@
 
 import { useEffect } from 'react';
-import { useQuiz } from '@/context/QuizContext';
-import { router } from 'expo-router';
+import { useQuiz } from '../context/QuizContext';
+
 import {
   View,
   Text,
@@ -13,7 +13,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 const options = ['보기 1', '보기 2', '보기 3', '보기 4'];
 
-export default function Problem2Screen() {
+export default function Problem2({ onPrevious, onNext }) {
   const {
     answers,
     setAnswer,
@@ -25,7 +25,7 @@ export default function Problem2Screen() {
     setCorrectAnswer('problem2', '보기 2');
   }, [setCorrectAnswer]);
 
-  const selectedAnswer = answers['problem2'] ?? '';
+  const selectedAnswer = answers['problem2'] || '';
 
   return (
     <SafeAreaView style={styles.container}>
@@ -61,7 +61,7 @@ export default function Problem2Screen() {
         <View style={styles.navigation}>
           <Pressable
             style={styles.button}
-            onPress={() => router.back()}
+            onPress={onPrevious}
           >
             <Text style={styles.buttonText}>이전</Text>
           </Pressable>
@@ -72,7 +72,7 @@ export default function Problem2Screen() {
               !selectedAnswer && styles.disabledButton,
             ]}
             disabled={!selectedAnswer}
-            onPress={() => router.push('/result')}
+            onPress={onNext}
           >
             <Text style={styles.buttonText}>다음</Text>
           </Pressable>
