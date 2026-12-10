@@ -5,7 +5,6 @@ import { View, StyleSheet } from 'react-native';
 import { QuizProvider } from './context/QuizContext';
 
 import DateQuiz from './components/DateQuiz';
-import Problem2 from './components/Problem2';
 import Result from './components/Result';
 
 function MainApp() {
@@ -15,13 +14,6 @@ function MainApp() {
     <View style={styles.container}>
       {currentScreen === 'date' && (
         <DateQuiz
-          onNext={() => setCurrentScreen('problem2')}
-        />
-      )}
-
-      {currentScreen === 'problem2' && (
-        <Problem2
-          onPrevious={() => setCurrentScreen('date')}
           onNext={() => setCurrentScreen('result')}
         />
       )}

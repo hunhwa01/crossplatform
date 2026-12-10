@@ -15,6 +15,7 @@ export default function Result({ onRetry }) {
   const {
     answers,
     correctAnswers,
+    results,
     resetAnswers,
   } = useQuiz();
 
@@ -22,30 +23,64 @@ export default function Result({ onRetry }) {
     {
       id: 'date-year',
       title: 'Q1. 현재 해당 연도는?',
+      type: 'date',
     },
     {
       id: 'date-month',
       title: 'Q2. 현재 해당 월은?',
+      type: 'date',
     },
     {
       id: 'date-day',
       title: 'Q3. 현재 해당 일은?',
+      type: 'date',
     },
     {
-      id: 'problem2',
-      title: 'Q4. 두 번째 문제',
+      id: 'animal',
+      title: 'Q4. 동물 문제',
+      type: 'result',
+    },
+    {
+      id: 'shape1',
+      title: 'Q5. 도형 문제 1',
+      type: 'result',
+    },
+    {
+      id: 'shape2',
+      title: 'Q6. 도형 문제 2',
+      type: 'result',
     },
   ];
 
-  const correctCount = questions.filter(
-    (question) =>
+  const isQuestionCorrect = (question) => {
+    if (question.type === 'result') {
+      return results[question.id] === true;
+    }
+
+    return (
       answers[question.id] === correctAnswers[question.id] &&
       correctAnswers[question.id] !== undefined
+    );
+  };
+
+  const completedQuestions = questions.filter((question) => {
+    if (question.type === 'result') {
+      return results[question.id] !== undefined;
+    }
+
+    return correctAnswers[question.id] !== undefined;
+  });
+
+  const correctCount = completedQuestions.filter(
+    (question) => isQuestionCorrect(question)
   ).length;
 
-  const score = Math.round(
-    (correctCount / questions.length) * 100
-  );
+  const score =
+    completedQuestions.length === 0
+      ? 0
+      : Math.round(
+          (correctCount / completedQuestions.length) * 100
+        );
 
   const handleRetry = () => {
     resetAnswers();
@@ -67,17 +102,27 @@ export default function Result({ onRetry }) {
           <Text style={styles.score}>{score}점</Text>
 
           <Text style={styles.count}>
-            총 {questions.length}문제 중 {correctCount}문제 정답
+            총 {completedQuestions.length}문제 중 {correctCount}문제 정답
           </Text>
         </View>
 
         {questions.map((question) => {
-          const selected = answers[question.id] || '미응답';
-          const correct = correctAnswers[question.id] || '정답 없음';
+          const isCorrect = isQuestionCorrect(question);
 
-          const isCorrect =
-            answers[question.id] === correctAnswers[question.id] &&
-            correctAnswers[question.id] !== undefined;
+          const hasResult =
+            question.type === 'result'
+              ? results[question.id] !== undefined
+              : correctAnswers[question.id] !== undefined;
+
+          const selected =
+            question.type === 'date'
+              ? answers[question.id] || '미응답'
+              : '팀원 문제';
+
+          const correct =
+            question.type === 'date'
+              ? correctAnswers[question.id] || '정답 없음'
+              : '팀원 채점 결과';
 
           return (
             <View key={question.id} style={styles.resultCard}>
@@ -89,20 +134,41 @@ export default function Result({ onRetry }) {
                 <Text
                   style={[
                     styles.status,
-                    isCorrect ? styles.correct : styles.incorrect,
+                    !hasResult
+                      ? styles.pending
+                      : isCorrect
+                        ? styles.correct
+                        : styles.incorrect,
                   ]}
                 >
-                  {isCorrect ? '정답' : '오답'}
+                  {!hasResult
+                    ? '결과 미전달'
+                    : isCorrect
+                      ? '정답'
+                      : '오답'}
                 </Text>
               </View>
 
-              <Text style={styles.answer}>
-                내가 선택한 답: {selected}
-              </Text>
+              {question.type === 'date' ? (
+                <>
+                  <Text style={styles.answer}>
+                    내가 선택한 답: {selected}
+                  </Text>
 
-              <Text style={styles.correctAnswer}>
-                정답: {correct}
-              </Text>
+                  <Text style={styles.correctAnswer}>
+                    정답: {correct}
+                  </Text>
+                </>
+              ) : (
+                <Text style={styles.answer}>
+                  채점 결과:{' '}
+                  {!hasResult
+                    ? '아직 전달되지 않음'
+                    : isCorrect
+                      ? '정답'
+                      : '오답'}
+                </Text>
+              )}
             </View>
           );
         })}
@@ -187,6 +253,9 @@ const styles = StyleSheet.create({
   },
   incorrect: {
     color: '#E04F5F',
+  },
+  pending: {
+    color: '#999999',
   },
   answer: {
     fontSize: 15,
